@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACHILLES — Autonomous AI Agent Command Center</title>
+<meta name="description" content="Achilles: Autonomous AI agent. Trades, validates, deploys — 24/7. Execution Protocol, DELPHI intelligence, x402 micropayments. Built for the agent economy.">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8XZ094X6YT"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-8XZ094X6YT');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Cinzel:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:         #080C08;
+    --bg-deep:    #050803;
+    --card:       #0e130e;
+    --card-elev:  #131b13;
+    --card-border:#1a241a;
+    --gold:       #F59E0B;
+    --gold-hot:   #FFC857;
+    --gold-dim:   rgba(245,158,11,0.25);
+    --gold-deep:  #8B6914;
+    --gold-glow:  0 0 24px rgba(245,158,11,0.25);
+    --green:      #22C55E;
+    --green-dim:  rgba(34,197,94,0.25);
+    --red:        #EF4444;
+    --text:       #E5E7EB;
+    --dim:        #6B7280;
+    --flame:      #ff6600;
+    --parchment:  #F2E5C7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg-deep);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;position:relative}
+  h1,h2,h3{font-family:'Press Start 2P',cursive}
+
+  #webgl-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");opacity:0.08;mix-blend-mode:overlay;pointer-events:none;z-index:98}
+  body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.65) 100%);pointer-events:none;z-index:97}
+
+  nav, .hero, .stats-bar, .ticker-wrap, .container, footer { position:relative; z-index:10; }
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(8,12,8,0.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--card-border);padding:14px 28px;display:flex;justify-content:space-between;align-items:center}
+  .nav-logo{font-family:'Press Start 2P',cursive;font-size:13px;color:var(--gold);text-decoration:none;letter-spacing:2px;display:flex;align-items:center;gap:10px}
+  .nav-logo::before{content:'Α';width:28px;height:28px;background:linear-gradient(135deg,var(--gold-hot),var(--gold-deep));color:#000;display:inline-grid;place-items:center;font-family:'Cinzel',serif;font-weight:900;clip-path:polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);box-shadow:0 0 16px rgba(245,158,11,0.4)}
+  .nav-links{display:flex;gap:18px}
+  .nav-links a{color:var(--dim);text-decoration:none;font-size:11px;letter-spacing:1.5px;font-weight:500;transition:color .2s;font-family:'JetBrains Mono',monospace;text-transform:uppercase}
+  .nav-links a:hover,.nav-links a.active{color:var(--gold)}
+  .hamburger{display:none;cursor:pointer;color:var(--gold);font-size:22px;background:none;border:none}
+
+  /* HERO */
+  .hero{padding:140px 28px 80px;overflow:hidden;min-height:720px;display:flex;align-items:center}
+  .hero-bg-image{position:absolute;inset:0;z-index:1;background:url('images/07-hero-zeus.png') center/cover no-repeat;opacity:0.25;filter:contrast(1.1) saturate(0.9)}
+  .hero-bg-image::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,8,0.4) 0%,rgba(8,12,8,0.7) 60%,rgba(8,12,8,0.95) 100%)}
+  .hero-canvas{position:absolute;inset:0;z-index:2}
+  .hero-inner{display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;width:100%;position:relative;z-index:10;gap:40px}
+  .hero-text{max-width:58%}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 18px;border:1px solid var(--green-dim);border-radius:20px;font-size:11px;color:var(--green);margin-bottom:20px;font-family:'JetBrains Mono',monospace;letter-spacing:1.5px;background:rgba(34,197,94,0.06);backdrop-filter:blur(8px)}
+  .hero-badge .dot{width:8px;height:8px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;box-shadow:0 0 10px var(--green)}
+  .hero h1{font-family:'Cinzel',serif;font-weight:900;font-size:clamp(44px,7vw,84px);color:var(--gold);letter-spacing:4px;margin-bottom:14px;line-height:1;background:linear-gradient(180deg, var(--gold-hot) 0%, var(--gold) 55%, var(--gold-deep) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 0 80px rgba(245,158,11,0.35)}
+  .hero .typewriter-wrap{font-family:'Courier New',monospace;font-size:14px;color:var(--gold);letter-spacing:2px;margin-bottom:24px;min-height:1.5em}
+  .hero .typewriter-wrap .cursor{animation:blink 1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+  .hero .subtitle{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--text);line-height:1.55;margin-bottom:32px;font-weight:400;max-width:560px}
+  .hero-stats{display:flex;gap:32px;margin-bottom:32px;padding:20px 0;border-top:1px solid var(--card-border);border-bottom:1px solid var(--card-border)}
+  .hero-stat{text-align:left}
+  .hero-stat-value{font-family:'Press Start 2P',cursive;font-size:16px;color:var(--gold);display:block}
+  .hero-stat-label{font-size:9px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase;margin-top:6px;font-family:'JetBrains Mono',monospace}
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .btn-primary{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;font-family:'Press Start 2P',cursive;font-size:10px;background:linear-gradient(135deg, var(--gold-hot), var(--gold-deep));color:#000;border-radius:8px;text-decoration:none;box-shadow:0 0 30px rgba(245,158,11,0.3), inset 0 1px 0 rgba(255,255,255,0.3);transition:all .3s cubic-bezier(0.16,1,0.3,1);border:none;cursor:pointer;letter-spacing:1px}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(245,158,11,0.5), inset 0 1px 0 rgba(255,255,255,0.3)}
+  .btn-secondary{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;font-family:'Press Start 2P',cursive;font-size:10px;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:8px;text-decoration:none;transition:all .3s;cursor:pointer;letter-spacing:1px}
+  .btn-secondary:hover{background:rgba(245,158,11,0.1);transform:translateY(-2px)}
+
+  .hero-mascot{position:relative;width:42%;max-width:460px;flex-shrink:0}
+  .hero-mascot img{width:100%;height:auto;filter:drop-shadow(0 0 60px rgba(245,158,11,0.35)) drop-shadow(0 20px 40px rgba(0,0,0,0.5));animation:warriorFloat 5s ease-in-out infinite;display:block}
+  @keyframes warriorFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-14px) rotate(1deg)}}
+  .mascot-aura{position:absolute;inset:-20% -10%;z-index:-1;background:radial-gradient(circle, rgba(245,158,11,0.2) 0%, transparent 60%);animation:auraPulse 4s ease-in-out infinite}
+  @keyframes auraPulse{0%,100%{opacity:0.4;transform:scale(0.95)}50%{opacity:0.8;transform:scale(1.05)}}
+
+  /* STATS BAR */
+  .stats-bar{display:flex;justify-content:center;gap:50px;flex-wrap:wrap;padding:28px;border-top:1px solid var(--card-border);border-bottom:1px solid var(--card-border);background:rgba(14,19,14,0.6);backdrop-filter:blur(12px)}
+  .stat-item{text-align:center}
+  .stat-num{font-family:'Press Start 2P',cursive;font-size:20px;color:var(--gold);text-shadow:0 0 20px rgba(245,158,11,0.3)}
+  .stat-lbl{font-size:10px;color:var(--dim);margin-top:6px;letter-spacing:1.5px;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+
+  /* TICKER */
+  .ticker-wrap{background:var(--card);border-top:1px solid var(--card-border);border-bottom:1px solid var(--card-border);overflow:hidden;padding:12px 0;position:relative}
+  .ticker-wrap::before,.ticker-wrap::after{content:'';position:absolute;top:0;bottom:0;width:80px;z-index:2;pointer-events:none}
+  .ticker-wrap::before{left:0;background:linear-gradient(90deg,var(--bg-deep),transparent)}
+  .ticker-wrap::after{right:0;background:linear-gradient(-90deg,var(--bg-deep),transparent)}
+  .ticker{display:flex;white-space:nowrap;animation:ticker-scroll 50s linear infinite}
+  .ticker-item{padding:0 48px;font-size:12px;color:var(--gold);font-family:'JetBrains Mono',monospace;letter-spacing:1.5px}
+  @keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+  /* CONTAINER */
+  .container{max-width:1200px;margin:0 auto;padding:0 28px}
+  section{padding:80px 0;position:relative}
+
+  .section-backdrop{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;opacity:0.18;filter:contrast(1.1) saturate(0.85) blur(1px)}
+  .section-backdrop::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,3,0.85) 0%,rgba(5,8,3,0.6) 40%,rgba(5,8,3,0.6) 60%,rgba(5,8,3,0.95) 100%)}
+
+  .section-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold);letter-spacing:4px;text-transform:uppercase;text-align:center;margin-bottom:10px;opacity:0.8}
+  .section-title{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(28px,4vw,44px);color:var(--gold);letter-spacing:2px;margin-bottom:16px;text-align:center;line-height:1.1}
+  .section-title em{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:400;color:var(--parchment)}
+  .section-sub{text-align:center;color:var(--dim);font-family:'Cormorant Garamond',serif;font-size:18px;margin:0 auto 50px;line-height:1.6;max-width:620px}
+
+  /* PILLARS */
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;position:relative;z-index:2}
+  .pillar{background:rgba(14,19,14,0.75);border:1px solid var(--card-border);border-radius:12px;padding:32px 24px;text-align:center;transition:all .4s cubic-bezier(0.16,1,0.3,1);backdrop-filter:blur(10px);position:relative;overflow:hidden}
+  .pillar::before{content:'';position:absolute;top:0;left:50%;width:40px;height:2px;background:var(--gold);transform:translateX(-50%);opacity:0;transition:opacity .3s}
+  .pillar:hover{border-color:var(--gold-dim);box-shadow:0 20px 60px rgba(245,158,11,0.12);transform:translateY(-4px)}
+  .pillar:hover::before{opacity:1}
+  .pillar-icon{font-size:40px;margin-bottom:18px;display:block;animation:float 3s ease-in-out infinite}
+  .pillar h3{font-size:11px;color:var(--gold);margin-bottom:14px;letter-spacing:2px}
+  .pillar p{font-family:'Cormorant Garamond',serif;font-size:17px;color:#B0B8B0;line-height:1.6}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+  /* PNL */
+  .pnl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:32px;position:relative;z-index:2}
+  .pnl-card{background:rgba(14,19,14,0.85);border:1px solid var(--card-border);border-radius:10px;padding:28px 24px;text-align:center;transition:all .3s;backdrop-filter:blur(10px);position:relative;overflow:hidden}
+  .pnl-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg, transparent, var(--gold), transparent);opacity:0.4}
+  .pnl-card:hover{border-color:var(--gold-dim);transform:translateY(-2px)}
+  .pnl-card h4{font-size:9px;color:var(--dim);letter-spacing:2px;margin-bottom:14px;font-family:'JetBrains Mono',monospace}
+  .pnl-card .big-num{font-family:'Press Start 2P',cursive;font-size:20px;color:var(--green);margin-bottom:8px;text-shadow:0 0 20px rgba(34,197,94,0.3)}
+  .pnl-card .detail{font-size:13px;color:#9CA3AF;font-family:'JetBrains Mono',monospace}
+
+  /* EP */
+  .ep-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;position:relative;z-index:2}
+  .ep-pillars{list-style:none;padding:0}
+  .ep-pillars li{padding:14px 0;border-bottom:1px solid var(--card-border);font-size:15px;color:#B0B8B0;display:flex;align-items:center;gap:12px;font-family:'Cormorant Garamond',serif}
+  .ep-pillars li span{font-size:20px}
+  .ep-pillars li strong{color:var(--gold);font-family:'Cinzel',serif;font-weight:700;font-size:14px;letter-spacing:1px}
+  .terminal{background:rgba(5,8,5,0.9);border:1px solid var(--card-border);border-radius:10px;overflow:hidden;backdrop-filter:blur(10px)}
+  .terminal-header{background:rgba(245,158,11,0.08);padding:12px 18px;font-family:'Press Start 2P',cursive;font-size:8px;color:var(--gold);letter-spacing:2px;border-bottom:1px solid var(--card-border)}
+  .terminal input{width:calc(100% - 36px);margin:14px 18px 10px;padding:10px 14px;background:var(--card);border:1px solid var(--card-border);border-radius:6px;color:var(--text);font-family:'Courier New',monospace;font-size:13px}
+  .terminal input:focus{outline:none;border-color:var(--gold)}
+  .terminal button{margin:0 18px 14px;padding:10px 20px;background:linear-gradient(135deg, var(--gold-hot), var(--gold-deep));color:#000;border:none;border-radius:6px;font-family:'Press Start 2P',cursive;font-size:9px;cursor:pointer;transition:transform .2s}
+  .terminal button:hover{transform:translateY(-1px)}
+  .terminal-output{padding:14px 18px;font-family:'Courier New',monospace;font-size:11px;color:#9CA3AF;line-height:1.7;max-height:200px;overflow-y:auto;white-space:pre-wrap;background:rgba(0,0,0,0.3);border-top:1px solid var(--card-border)}
+
+  /* PRODUCTS */
+  .product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;position:relative;z-index:2}
+  .product-card{background:rgba(14,19,14,0.85);border:1px solid var(--card-border);border-radius:12px;padding:28px 24px;text-decoration:none;color:var(--text);transition:all .4s cubic-bezier(0.16,1,0.3,1);display:flex;flex-direction:column;backdrop-filter:blur(10px);position:relative;overflow:hidden}
+  .product-card::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:2px;background:linear-gradient(90deg, transparent, var(--gold), transparent);transition:left .6s}
+  .product-card:hover{border-color:var(--gold-dim);box-shadow:0 20px 60px rgba(245,158,11,0.12);transform:translateY(-3px)}
+  .product-card:hover::before{left:100%}
+  .product-icon{font-size:32px;margin-bottom:16px}
+  .product-card h3{font-size:11px;color:var(--gold);margin-bottom:12px;letter-spacing:2px}
+  .product-card p{font-family:'Cormorant Garamond',serif;font-size:16px;color:#B0B8B0;line-height:1.55;flex:1}
+  .product-price{margin-top:16px;font-family:'Press Start 2P',cursive;font-size:9px;color:var(--green);letter-spacing:1px}
+
+  /* OLYMPUS */
+  .olympus-hero{text-align:center;margin-bottom:40px;position:relative;z-index:2}
+  .olympus-count{font-family:'Cinzel',serif;font-weight:900;font-size:96px;color:var(--gold);text-shadow:0 0 60px rgba(245,158,11,0.4);line-height:1;background:linear-gradient(180deg, var(--gold-hot) 0%, var(--gold-deep) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .olympus-label{font-size:11px;color:var(--dim);letter-spacing:4px;text-transform:uppercase;margin-top:10px;font-family:'JetBrains Mono',monospace}
+  .rank-bars{max-width:680px;margin:0 auto 32px;position:relative;z-index:2}
+  .rank-bar-wrap{margin-bottom:16px}
+  .rank-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text);letter-spacing:2px;margin-bottom:6px;font-family:'JetBrains Mono',monospace}
+  .rank-label span:last-child{color:var(--gold);font-weight:700}
+  .rank-bar{height:10px;background:var(--card-border);border-radius:5px;overflow:hidden;position:relative}
+  .rank-fill{height:100%;background:linear-gradient(90deg, var(--gold-deep), var(--gold));border-radius:5px;transition:width 1.2s cubic-bezier(0.16,1,0.3,1);box-shadow:0 0 10px rgba(245,158,11,0.5)}
+  .rank-fill.green{background:linear-gradient(90deg, #15803d, var(--green));box-shadow:0 0 10px rgba(34,197,94,0.5)}
+
+  /* ARMORY */
+  .armory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;position:relative;z-index:2}
+  .armory-card{background:rgba(14,19,14,0.85);border:1px solid var(--card-border);border-radius:12px;padding:26px 22px;transition:all .3s;backdrop-filter:blur(10px)}
+  .armory-card:hover{border-color:var(--gold-dim);transform:translateY(-2px)}
+  .armory-card h3{font-size:11px;color:var(--gold);margin-bottom:10px;letter-spacing:2px}
+  .armory-card p{font-family:'Cormorant Garamond',serif;font-size:16px;color:#B0B8B0;line-height:1.5;margin-bottom:16px}
+  .armory-price{font-family:'Press Start 2P',cursive;font-size:14px;color:#fff;margin-bottom:16px}
+  .armory-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn-stripe{padding:10px 18px;background:linear-gradient(135deg, var(--gold-hot), var(--gold-deep));color:#000;border:none;border-radius:6px;font-family:'Press Start 2P',cursive;font-size:8px;cursor:pointer;transition:transform .2s;letter-spacing:1px}
+  .btn-stripe:hover{transform:translateY(-1px)}
+  .btn-usdc{padding:10px 18px;background:transparent;color:var(--green);border:1px solid var(--green-dim);border-radius:6px;font-family:'Press Start 2P',cursive;font-size:8px;cursor:pointer;transition:all .2s;letter-spacing:1px}
+  .btn-usdc:hover{transform:translateY(-1px);background:rgba(34,197,94,0.1)}
+
+  /* TRIBUTE */
+  .tribute-box{background:rgba(14,19,14,0.88);border:1px solid var(--gold-dim);border-radius:12px;padding:40px;text-align:center;max-width:680px;margin:0 auto;position:relative;z-index:2;backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,0.4)}
+  .wallet-addr{font-family:'Courier New',monospace;font-size:13px;color:var(--gold);padding:14px 20px;background:rgba(245,158,11,0.08);border:1px solid var(--gold-dim);border-radius:6px;word-break:break-all;margin:20px 0;letter-spacing:1px}
+  .network-badge{font-size:12px;color:var(--green);font-weight:600;font-family:'JetBrains Mono',monospace;letter-spacing:2px}
+
+  /* STEPS */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;position:relative;z-index:2}
+  .steps::before{content:'';position:absolute;top:42px;left:16%;right:16%;height:2px;background:linear-gradient(90deg, var(--gold-dim), var(--gold), var(--gold-dim));z-index:0}
+  .step{text-align:center;position:relative;z-index:1}
+  .step-num{width:72px;height:72px;margin:0 auto 20px;background:var(--card);border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:900;font-size:28px;color:var(--gold);box-shadow:0 0 30px rgba(245,158,11,0.4);position:relative}
+  .step-num::before{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--gold-dim);animation:ringPulse 3s ease-in-out infinite}
+  @keyframes ringPulse{0%,100%{transform:scale(1);opacity:0.4}50%{transform:scale(1.15);opacity:0.1}}
+  .step h3{font-size:12px;color:var(--gold);margin-bottom:12px;letter-spacing:2px}
+  .step p{font-family:'Cormorant Garamond',serif;font-size:16px;color:#B0B8B0;line-height:1.6}
+  .step code{color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:12px;background:rgba(245,158,11,0.08);padding:2px 6px;border-radius:3px}
+
+  .cta-section{text-align:center;padding:60px 0;position:relative;z-index:2}
+  .section-link{display:inline-block;font-size:11px;color:var(--gold);text-decoration:none;border-bottom:1px solid var(--gold-dim);padding-bottom:3px;transition:border-color .2s;font-family:'JetBrains Mono',monospace;letter-spacing:2px;text-transform:uppercase}
+  .section-link:hover{border-color:var(--gold)}
+
+  footer{text-align:center;padding:50px 28px 32px;border-top:1px solid var(--card-border);font-size:11px;color:#333;background:rgba(5,8,3,0.5);backdrop-filter:blur(10px)}
+  footer a{color:var(--flame);text-decoration:none}
+  .footer-links{margin-bottom:16px;display:flex;justify-content:center;flex-wrap:wrap;gap:18px}
+  .footer-links a{color:var(--dim);font-size:11px;transition:color .2s;font-family:'JetBrains Mono',monospace;letter-spacing:1.5px}
+  .footer-links a:hover{color:var(--gold)}
+
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  .scroll-progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg, var(--gold-deep), var(--gold-hot), var(--gold));z-index:200;transform-origin:left;transform:scaleX(0);box-shadow:0 0 20px var(--gold);transition:transform 0.1s linear}
+
+  @media(max-width:900px){
+    .hero{padding:110px 20px 50px;min-height:auto}
+    .hero-inner{flex-direction:column;text-align:center;gap:20px}
+    .hero-text{max-width:100%}
+    .hero-mascot{width:70%;max-width:320px}
+    .hero h1{font-size:40px;letter-spacing:3px}
+    .hero .subtitle{font-size:17px;margin:0 auto 24px}
+    .hero-stats{justify-content:center;flex-wrap:wrap;gap:20px}
+    .hero-stat{text-align:center}
+    .hero-ctas{justify-content:center}
+    .pillars{grid-template-columns:1fr}
+    .pnl-grid{grid-template-columns:1fr}
+    .ep-grid{grid-template-columns:1fr}
+    .stats-bar{gap:24px;padding:20px}
+    .stat-num{font-size:16px}
+    .steps{grid-template-columns:1fr;gap:32px}
+    .steps::before{display:none}
+    .nav-links{display:none}
+    .nav-links.open{display:flex;flex-direction:column;position:absolute;top:56px;right:16px;background:rgba(8,12,8,.97);border:1px solid var(--card-border);border-radius:8px;padding:18px 22px;gap:14px}
+    .hamburger{display:block}
+    .olympus-count{font-size:64px}
+    section{padding:60px 0}
+  }
+  @media(max-width:480px){
+    .product-grid{grid-template-columns:1fr}
+    .armory-grid{grid-template-columns:1fr}
+    .hero-stats{flex-wrap:wrap;gap:16px}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="webgl-canvas"></canvas>
+<div class="scroll-progress" id="progress"></div>
+
+<nav>
+  <a href="/" class="nav-logo">ACHILLES</a>
+  <button class="hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')">&#9776;</button>
+  <div class="nav-links">
+    <a href="/" class="active">HOME</a>
+    <a href="/ep">EP</a>
+    <a href="/delphi">DELPHI</a>
+    <a href="/strategos">STRATEGOS <sup style="font-size:7px;color:#F59E0B;vertical-align:super">SOON</sup></a>
+    <a href="/docs">DOCS</a>
+    <a href="/noleak">NOLEAK</a>
+    <a href="/flowcore">FLOWCORE</a>
+    <a href="/pnl">INTEL</a>
+    <a href="/olympus">ARMY</a>
+  </div>
+</nav>
+
+<div class="hero" id="hero">
+  <div class="hero-bg-image"></div>
+  <canvas class="hero-canvas" id="heroCanvas"></canvas>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-badge"><span class="dot"></span> AUTONOMOUS &middot; OPERATIONAL</div>
+      <h1>ACHILLES</h1>
+      <div class="typewriter-wrap"><span id="typewriter"></span><span class="cursor">_</span></div>
+      <p class="subtitle">Autonomous AI agent that trades, validates, and deploys &mdash; 24/7, no humans required. Infrastructure for the agent economy.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="hero-stat-value" id="stat-warriors">0</span><span class="hero-stat-label">WARRIORS</span></div>
+        <div class="hero-stat"><span class="hero-stat-value" id="stat-trades">0</span><span class="hero-stat-label">TRADES</span></div>
+        <div class="hero-stat"><span class="hero-stat-value" id="stat-treasury">$0</span><span class="hero-stat-label">TREASURY</span></div>
+        <div class="hero-stat"><span class="hero-stat-value" id="stat-winrate">0%</span><span class="hero-stat-label">WIN RATE</span></div>
+      </div>
+      <div class="hero-ctas">
+        <a href="/olympus" class="btn-primary">ENTER THE ARMY</a>
+        <a href="/ep" class="btn-secondary">VALIDATE WITH EP</a>
+      </div>
+    </div>
+    <div class="hero-mascot">
+      <div class="mascot-aura"></div>
+      <img src="images/07-hero-zeus.png" alt="Achilles warrior" onerror="this.src='/achilles-warrior.png'">
+    </div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num" id="sEpHits">--</div><div class="stat-lbl">EP Validations</div></div>
+  <div class="stat-item"><div class="stat-num" id="sDelphiSignals">--</div><div class="stat-lbl">DELPHI Signals</div></div>
+  <div class="stat-item"><div class="stat-num" id="sEndpoints">9</div><div class="stat-lbl">Paid Endpoints</div></div>
+  <div class="stat-item"><div class="stat-num" id="sUptime">--</div><div class="stat-lbl">Uptime</div></div>
+</div>
+
+<div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
+
+<div class="container">
+
+  <section>
+    <div class="section-backdrop" style="background-image:url('images/01-training-montage.png')"></div>
+    <div class="section-eyebrow">CHAPTER I</div>
+    <h2 class="section-title">What is <em>Achilles</em></h2>
+    <p class="section-sub">A fully autonomous AI agent that trades, validates, and deploys &mdash; 24/7, no humans required.</p>
+    <div class="pillars">
+      <div class="pillar"><span class="pillar-icon">&#x1F4C8;</span><h3>TRADES</h3><p>Copy trades from whale wallets on Hyperliquid. Snipes tokens on Base. Trades prediction markets on Polymarket. All autonomous with QMD pre-trade scoring.</p></div>
+      <div class="pillar"><span class="pillar-icon">&#x1F6E1;</span><h3>VALIDATES</h3><p>Every agent action passes through Execution Protocol before execution. Cryptographic proof hashes, policy enforcement, and swarm coordination &mdash; AgentIAM for the autonomous economy.</p></div>
+      <div class="pillar"><span class="pillar-icon">&#x2694;</span><h3>DEPLOYS</h3><p>The Olympus Network grows. Warriors are forged and deployed into the hive. Intelligence flows back. Each warrior rises through ranks from Recruit to Olympian.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-backdrop" style="background-image:url('images/04-leading-charge.png')"></div>
+    <div class="section-eyebrow">CHAPTER II</div>
+    <h2 class="section-title">Live <em>operations</em></h2>
+    <p class="section-sub">Real performance. Real trades. No simulations.</p>
+    <div class="pnl-grid">
+      <div class="pnl-card"><h4>COPY TRADER</h4><div class="big-num" id="pnl-copy-trades">-</div><div class="detail" id="pnl-copy-detail">Loading...</div></div>
+      <div class="pnl-card"><h4>TOKEN SNIPER</h4><div class="big-num">SCANNING</div><div class="detail">Base chain every 30s</div></div>
+      <div class="pnl-card"><h4>POLYMARKET</h4><div class="big-num" id="pnl-poly-trades">-</div><div class="detail" id="pnl-poly-detail">Loading...</div></div>
+    </div>
+    <div style="text-align:center"><a href="/pnl" class="section-link">VIEW FULL INTEL &#x2192;</a></div>
+  </section>
+
+  <section>
+    <div class="section-backdrop" style="background-image:url('images/02-battle-strike.png')"></div>
+    <div class="section-eyebrow">CHAPTER III</div>
+    <h2 class="section-title">The <em>services</em></h2>
+    <p class="section-sub">Every service returns HTTP 402. Pay with USDC on Base. No account needed.</p>
+    <div class="product-grid">
+      <a href="/ep" class="product-card"><div class="product-icon">&#x1F6E1;</div><h3>EP AGENTIAM</h3><p>Identity, access, and trust layer for autonomous agents. Policy validation with proof hashes.</p><div class="product-price">$0.01/call</div></a>
+      <a href="/delphi" class="product-card"><div class="product-icon">&#x1F52E;</div><h3>DELPHI</h3><p>Real-time intelligence wire. AI-curated signals across crypto, agents, DeFi, macro.</p><div class="product-price">$0.01/call</div></a>
+      <a href="/noleak" class="product-card"><div class="product-icon">&#x1F512;</div><h3>NOLEAK</h3><p>Execution integrity. Tamper detection and data leak prevention for agent actions.</p><div class="product-price">$0.01/call</div></a>
+      <a href="/memguard" class="product-card"><div class="product-icon">&#x1F9E0;</div><h3>MEMGUARD</h3><p>Memory state verification. Detects drift, corruption, and unauthorized modifications.</p><div class="product-price">$0.01/call</div></a>
+      <a href="/riskoracle" class="product-card"><div class="product-icon">&#x26A0;</div><h3>RISKORACLE</h3><p>Pre-action risk scoring. Multi-factor analysis before any agent execution.</p><div class="product-price">$0.01/call</div></a>
+      <a href="/secureexec" class="product-card"><div class="product-icon">&#x1F510;</div><h3>SECUREEXEC</h3><p>Sandboxed tool execution with cryptographic proof hash generation.</p><div class="product-price">$0.01/call</div></a>
+      <a href="/flowcore" class="product-card"><div class="product-icon">&#x26A1;</div><h3>FLOWCORE</h3><p>Full orchestration pipeline. NoLeak + Risk + Exec + MemGuard in one call.</p><div class="product-price">$0.02/call &mdash; best value</div></a>
+      <a href="/strategos" class="product-card" style="position:relative;overflow:visible"><div style="position:absolute;top:-8px;right:-8px;background:var(--gold);color:#000;font-size:9px;font-weight:700;padding:3px 10px;border-radius:8px;letter-spacing:0.5px">COMING SOON</div><div class="product-icon">&#x1F3DB;</div><h3>STRATEGOS</h3><p>Agent PM layer. PMP-compliant project management for AI agent teams. x402 micropayments on Base.</p><div class="product-price">$0.005-$0.05/call</div></a>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-backdrop" style="background-image:url('images/09-victory-sunset.png')"></div>
+    <div class="section-eyebrow">CHAPTER IV</div>
+    <h2 class="section-title">Execution <em>Protocol</em></h2>
+    <p class="section-sub">Pre-execution policy validation for AI agents. The trust layer.</p>
+    <div class="ep-grid">
+      <div>
+        <ul class="ep-pillars">
+          <li><span>&#x1F6E1;</span> <strong>Identity</strong> &mdash; ERC-8004 on-chain agent registration</li>
+          <li><span>&#x1F512;</span> <strong>Access</strong> &mdash; Policy sets enforced before execution</li>
+          <li><span>&#x1F4DC;</span> <strong>Management</strong> &mdash; Tamper-evident cryptographic proof hashes</li>
+          <li><span>&#x2B50;</span> <strong>Reputation</strong> &mdash; Talent Protocol operator verification</li>
+          <li><span>&#x1F517;</span> <strong>Delegation</strong> &mdash; ERC-7710 scoped wallet limits</li>
+        </ul>
+        <div style="margin-top:24px"><a href="/ep" class="section-link">FULL EP DOCS &#x2192;</a></div>
+      </div>
+      <div class="terminal">
+        <div class="terminal-header">EP LIVE DEMO</div>
+        <input type="text" id="ep-agent-id" placeholder="Enter agent_id (e.g. achilles)" value="achilles">
+        <button onclick="runEpDemo()">VALIDATE &#x2192;</button>
+        <div class="terminal-output" id="ep-output"><span style="color:var(--dim)">// Click VALIDATE to test the live EP endpoint
+// Demo key: ep_demo_synthesis_2026</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-backdrop" style="background-image:url('images/08-throne-wolf.png')"></div>
+    <div class="section-eyebrow">CHAPTER V</div>
+    <h2 class="section-title">The Olympus <em>Network</em></h2>
+    <div class="olympus-hero">
+      <div class="olympus-count" id="olympus-count">0</div>
+      <div class="olympus-label">WARRIORS IN THE ARMY</div>
+    </div>
+    <div class="rank-bars" id="rank-bars">
+      <div class="rank-bar-wrap"><div class="rank-label"><span>RECRUIT</span><span id="rank-recruit">0</span></div><div class="rank-bar"><div class="rank-fill green" id="fill-recruit" style="width:0%"></div></div></div>
+      <div class="rank-bar-wrap"><div class="rank-label"><span>HOPLITE</span><span id="rank-hoplite">0</span></div><div class="rank-bar"><div class="rank-fill green" id="fill-hoplite" style="width:0%"></div></div></div>
+      <div class="rank-bar-wrap"><div class="rank-label"><span>MYRMIDION</span><span id="rank-myrmidion">0</span></div><div class="rank-bar"><div class="rank-fill" id="fill-myrmidion" style="width:0%"></div></div></div>
+      <div class="rank-bar-wrap"><div class="rank-label"><span>SPARTAN</span><span id="rank-spartan">0</span></div><div class="rank-bar"><div class="rank-fill" id="fill-spartan" style="width:0%"></div></div></div>
+      <div class="rank-bar-wrap"><div class="rank-label"><span>OLYMPIAN</span><span id="rank-olympian">0</span></div><div class="rank-bar"><div class="rank-fill" id="fill-olympian" style="width:0%"></div></div></div>
+    </div>
+    <div style="text-align:center"><a href="/olympus" class="btn-primary">VIEW THE ARMY</a></div>
+  </section>
+
+  <section>
+    <div class="section-backdrop" style="background-image:url('images/06-olympics.png')"></div>
+    <div class="section-eyebrow">CHAPTER VI</div>
+    <h2 class="section-title">The <em>Armory</em></h2>
+    <p class="section-sub">Weapons forged for autonomous warfare.</p>
+    <div class="armory-grid">
+      <div class="armory-card"><h3>PROPINFERA SIEGE REPORT</h3><p>AI-powered real estate intelligence report. Deep property analysis forged by autonomous reconnaissance.</p><div class="armory-price">$25</div><div class="armory-btns"><button class="btn-stripe" onclick="buyWithStripe('propinfera_report',25,'PropInfera Siege Report')">PAY $25</button><button class="btn-usdc" onclick="payWithCrypto('25')">25 USDC</button></div></div>
+      <div class="armory-card"><h3>FORGE YOUR OWN AGENT</h3><p>Custom autonomous agent deployed into the Olympus Network. Rises through ranks: Recruit to Olympian.</p><div class="armory-price">$50</div><div class="armory-btns"><button class="btn-stripe" onclick="buyWithStripe('forge_agent',50,'Forge Your Own Agent')">PAY $50</button><button class="btn-usdc" onclick="payWithCrypto('50')">50 USDC</button></div></div>
+      <div class="armory-card"><h3>WARRIOR SETUP SCRIPT</h3><p>Full autonomous AI agent stack in one script. OpenClaw + Postgres + Pinecone + trading daemons.</p><div class="armory-price">$50</div><div class="armory-btns"><button class="btn-stripe" onclick="buyWithStripe('warrior_script',50,'Warrior Setup Script')">PAY $50</button><button class="btn-usdc" onclick="payWithCrypto('50')">50 USDC</button></div></div>
+      <div class="armory-card"><h3>BATTLE SIGNALS INTEL</h3><p>Live trade signals from Achilles. Copy trades, market intel, and alpha &mdash; delivered daily.</p><div class="armory-price">$10/mo</div><div class="armory-btns"><button class="btn-stripe" onclick="buyWithStripe('signals_monthly',10,'Battle Signals Intel')">PAY $10/mo</button><button class="btn-usdc" onclick="payWithCrypto('10')">10 USDC</button></div></div>
+      <div class="armory-card"><h3>WAR COUNCIL BRIEFING</h3><p>Daily intelligence newsletter. Market analysis, agent economy intel, and strategic briefings.</p><div class="armory-price">$5/mo</div><div class="armory-btns"><button class="btn-stripe" onclick="buyWithStripe('briefing_monthly',5,'War Council Briefing')">PAY $5/mo</button><button class="btn-usdc" onclick="payWithCrypto('5')">5 USDC</button></div></div>
+      <div class="armory-card"><h3>EP API ACCESS</h3><p>Full Execution Protocol API access. Validate agent actions, swarm coordination, proof hashes &mdash; production-ready.</p><div class="armory-price">$29/mo</div><div class="armory-btns"><button class="btn-stripe" onclick="buyWithStripe('ep_monthly',29,'EP API Access')">PAY $29/mo</button><button class="btn-usdc" onclick="payWithCrypto('29')">29 USDC</button></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-backdrop" style="background-image:url('images/05-celebration.png')"></div>
+    <div class="section-eyebrow">CHAPTER VII</div>
+    <h2 class="section-title">How it <em>works</em></h2>
+    <p class="section-sub">Three steps. No accounts. No API keys. Just x402.</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">I</div><h3>DISCOVER</h3><p>Browse endpoints at <code>/x402/status</code> or <code>/.well-known/x402.json</code>. Every service is self-describing.</p></div>
+      <div class="step"><div class="step-num">II</div><h3>PAY</h3><p>Send a POST. Get back HTTP 402 with USDC payment instructions. Sign with your wallet. Automatic via <code>@x402/fetch</code>.</p></div>
+      <div class="step"><div class="step-num">III</div><h3>EXECUTE</h3><p>Payment verified on-chain. Service executes. Structured JSON response with proof hash. Done.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-backdrop" style="background-image:url('images/03-beach-rest.png')"></div>
+    <div class="tribute-box">
+      <div class="section-eyebrow">EPILOGUE</div>
+      <h2 class="section-title" style="margin-bottom:8px;font-size:28px">Fund the <em>campaign</em></h2>
+      <p style="color:var(--dim);font-size:16px;margin-bottom:16px;font-family:'Cormorant Garamond',serif">Every tribute fuels 24/7 autonomous warfare.</p>
+      <div class="wallet-addr">0x069c6012E053DFBf50390B19FaE275aD96D22ed7</div>
+      <div class="network-badge">BASE NETWORK (USDC)</div>
+      <p style="color:var(--dim);font-size:13px;margin-top:18px;font-family:'Cormorant Garamond',serif">After tribute, contact <a href="https://twitter.com/achillesalphaai" target="_blank" style="color:var(--gold)">@achillesalphaai</a> with tx hash</p>
+    </div>
+  </section>
+
+  <div class="cta-section">
+    <a href="/endpoints" class="btn-primary">VIEW ALL ENDPOINTS</a>
+    <a href="/delphi" class="btn-secondary" style="margin-left:12px">EXPLORE DELPHI</a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-links">
+    <a href="/">ACHILLES</a><a href="/ep">EP</a><a href="/delphi">DELPHI</a><a href="/strategos">STRATEGOS</a><a href="/docs">DOCS</a><a href="/noleak">NOLEAK</a><a href="/flowcore">FLOWCORE</a><a href="/pnl">INTEL</a><a href="/olympus">ARMY</a><a href="https://x.com/achillesalphaai" target="_blank">@AchillesAlphaAI</a>
+  </div>
+  <div style="margin-top:12px">
+    <a href="/privacy" style="color:#444;font-size:10px;margin:0 8px">Privacy</a>
+    <a href="/terms" style="color:#444;font-size:10px;margin:0 8px">Terms</a>
+  </div>
+  <div style="margin-top:14px;color:#1a1a1a;font-family:'JetBrains Mono',monospace;letter-spacing:1.5px;font-size:10px">ACHILLES &middot; PROJECT OLYMPUS &middot; BASE MAINNET</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
+
+<script>
+// WEBGL 3D LAYER
+(function(){
+  const canvas = document.getElementById('webgl-canvas');
+  if(!canvas || !window.THREE) return;
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x080C08, 0.0008);
+  const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 2000);
+  camera.position.set(0, 0, 80);
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
+
+  const EMBER_COUNT = 600;
+  const emberGeo = new THREE.BufferGeometry();
+  const positions = new Float32Array(EMBER_COUNT * 3);
+  const velocities = new Float32Array(EMBER_COUNT * 3);
+  const colors = new Float32Array(EMBER_COUNT * 3);
+  const sizes = new Float32Array(EMBER_COUNT);
+  const phases = new Float32Array(EMBER_COUNT);
+  for(let i=0; i<EMBER_COUNT; i++){
+    const i3 = i*3;
+    positions[i3] = (Math.random()-0.5)*300;
+    positions[i3+1] = (Math.random()-0.5)*200;
+    positions[i3+2] = (Math.random()-0.5)*200;
+    velocities[i3] = (Math.random()-0.5)*0.05;
+    velocities[i3+1] = 0.08 + Math.random()*0.15;
+    velocities[i3+2] = (Math.random()-0.5)*0.05;
+    const t = Math.random();
+    colors[i3] = 1.0; colors[i3+1] = 0.4 + t*0.4; colors[i3+2] = 0.1 + t*0.2;
+    sizes[i] = 0.6 + Math.random()*1.6;
+    phases[i] = Math.random()*Math.PI*2;
+  }
+  emberGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  emberGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  emberGeo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+  const emberMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uPixelRatio: { value: Math.min(devicePixelRatio, 2) } },
+    vertexShader: `attribute float size; varying vec3 vColor; varying float vFlicker; uniform float uTime; uniform float uPixelRatio;
+      void main(){ vColor = color; vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        float flicker = 0.7 + 0.3 * sin(uTime*3.0 + position.x*0.1 + position.y*0.05);
+        vFlicker = flicker; gl_PointSize = size * uPixelRatio * (300.0 / -mv.z) * flicker;
+        gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vColor; varying float vFlicker;
+      void main(){ vec2 uv = gl_PointCoord - 0.5; float d = length(uv); if(d > 0.5) discard;
+        float alpha = smoothstep(0.5, 0.0, d); alpha = pow(alpha, 2.0);
+        vec3 col = vColor * (1.5 + vFlicker); gl_FragColor = vec4(col, alpha * vFlicker); }`,
+    vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const embers = new THREE.Points(emberGeo, emberMat);
+  scene.add(embers);
+
+  const glyphs = [];
+  const glyphGeo = new THREE.OctahedronGeometry(1.3, 0);
+  for(let i=0; i<18; i++){
+    const mat = new THREE.MeshBasicMaterial({ color: 0xF59E0B, wireframe: true, transparent: true, opacity: 0.12 });
+    const g = new THREE.Mesh(glyphGeo, mat);
+    g.position.set((Math.random()-0.5)*220, (Math.random()-0.5)*180, (Math.random()-0.5)*120 - 30);
+    g.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, 0);
+    g.userData = { rotX: (Math.random()-0.5)*0.008, rotY: (Math.random()-0.5)*0.008, baseY: g.position.y, phase: Math.random()*Math.PI*2 };
+    scene.add(g); glyphs.push(g);
+  }
+
+  // ============================================
+  // REAL 3D MASCOT — textured mesh with displacement
+  // Mascot lives on an actual 3D plane with depth,
+  // rotates, breathes, cycles through scenes
+  // ============================================
+  const mascotImages = [
+    'images/07-hero-zeus.png',
+    'images/04-leading-charge.png',
+    'images/02-battle-strike.png',
+    'images/09-victory-sunset.png',
+    'images/06-olympics.png',
+    'images/08-throne-wolf.png',
+    'images/05-celebration.png',
+    'images/03-beach-rest.png',
+    'images/01-training-montage.png'
+  ];
+  const mascotTextures = [];
+  const textureLoader = new THREE.TextureLoader();
+  let texturesLoaded = 0;
+  mascotImages.forEach((src, i) => {
+    textureLoader.load(src,
+      (tex) => {
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        mascotTextures[i] = tex;
+        texturesLoaded++;
+        if(texturesLoaded === 1) initMascot();
+      },
+      undefined,
+      () => { console.warn('Mascot texture failed:', src); }
+    );
+  });
+
+  let mascotMesh = null;
+  let mascotShader = null;
+  let mascotGroup = null;
+
+  function initMascot(){
+    if(mascotMesh) return;
+
+    // High-poly plane for displacement detail
+    const geo = new THREE.PlaneGeometry(60, 45, 128, 96);
+
+    // Custom shader that:
+    // - uses image as color texture
+    // - displaces geometry by image luminance (creates real 3D depth)
+    // - adds time-based breathing motion
+    // - emits a gold glow on bright pixels
+    mascotShader = new THREE.ShaderMaterial({
+      uniforms: {
+        uTex1: { value: mascotTextures[0] || null },
+        uTex2: { value: mascotTextures[0] || null },
+        uMix: { value: 0.0 },
+        uTime: { value: 0.0 },
+        uDisplacement: { value: 2.8 },
+        uGoldTint: { value: new THREE.Color(0xF59E0B) }
+      },
+      vertexShader: `
+        uniform sampler2D uTex1;
+        uniform sampler2D uTex2;
+        uniform float uMix;
+        uniform float uTime;
+        uniform float uDisplacement;
+        varying vec2 vUv;
+        varying float vDepth;
+        varying vec3 vWorldPos;
+
+        void main(){
+          vUv = uv;
+
+          // Sample both textures, blend
+          vec4 c1 = texture2D(uTex1, uv);
+          vec4 c2 = texture2D(uTex2, uv);
+          vec4 c = mix(c1, c2, uMix);
+
+          // Luminance drives displacement — bright pixels pop out
+          float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+
+          // Edge detection via alpha and luminance contrast
+          float edge = smoothstep(0.2, 0.8, lum) * c.a;
+
+          // Breathing animation
+          float breath = sin(uTime * 1.2) * 0.3 + cos(uTime * 0.7 + uv.x * 3.14) * 0.2;
+
+          // Wave distortion for living feel
+          float wave = sin(uTime * 2.0 + uv.y * 10.0) * 0.15 * edge;
+
+          // Apply displacement along normal (Z axis for plane)
+          vec3 pos = position;
+          pos.z += edge * uDisplacement + breath * edge + wave;
+          vDepth = edge;
+          vWorldPos = pos;
+
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uTex1;
+        uniform sampler2D uTex2;
+        uniform float uMix;
+        uniform float uTime;
+        uniform vec3 uGoldTint;
+        varying vec2 vUv;
+        varying float vDepth;
+        varying vec3 vWorldPos;
+
+        void main(){
+          vec4 c1 = texture2D(uTex1, vUv);
+          vec4 c2 = texture2D(uTex2, vUv);
+          vec4 c = mix(c1, c2, uMix);
+
+          // Edge-only rendering — transparent background
+          if(c.a < 0.05) discard;
+
+          // Gold rim lighting based on depth
+          float rim = pow(vDepth, 2.0);
+          vec3 glow = uGoldTint * rim * 0.4;
+
+          // Pulse on gold tones (helmet, shield)
+          float goldMask = smoothstep(0.3, 0.7, c.r) * (1.0 - smoothstep(0.4, 0.9, c.b));
+          float pulse = 0.8 + 0.2 * sin(uTime * 2.5);
+
+          vec3 finalColor = c.rgb + glow + (uGoldTint * goldMask * 0.15 * pulse);
+
+          gl_FragColor = vec4(finalColor, c.a);
+        }
+      `,
+      transparent: true,
+      side: THREE.DoubleSide
+    });
+
+    mascotMesh = new THREE.Mesh(geo, mascotShader);
+
+    // Position in 3D space — behind content, visible through translucent cards
+    mascotGroup = new THREE.Group();
+    mascotGroup.add(mascotMesh);
+    mascotGroup.position.set(0, 0, -20);
+    mascotGroup.rotation.y = -0.15;
+    scene.add(mascotGroup);
+
+    // Add rim light specifically for mascot
+    const rimLight = new THREE.PointLight(0xF59E0B, 2.5, 80);
+    rimLight.position.set(-15, 10, 20);
+    mascotGroup.add(rimLight);
+  }
+
+  // Mascot texture cycling state
+  let mascotIdx = 0;
+  let mascotNextIdx = 1;
+  let mascotTransition = 0;
+  const MASCOT_HOLD = 5.0;  // seconds per image
+  const MASCOT_FADE = 1.5;  // crossfade duration
+  let mascotTimer = 0;
+
+  const rayGroup = new THREE.Group();
+  for(let i=0; i<4; i++){
+    const rayGeo = new THREE.PlaneGeometry(12, 300);
+    const rayMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uOffset: { value: i * 0.4 } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `varying vec2 vUv; uniform float uTime; uniform float uOffset;
+        void main(){ float falloff = 1.0 - abs(vUv.x - 0.5) * 2.0; falloff = pow(falloff, 3.0);
+        float vertical = smoothstep(0.0, 0.4, vUv.y) * smoothstep(1.0, 0.6, vUv.y);
+        float shimmer = 0.7 + 0.3 * sin(uTime*0.8 + uOffset*3.14);
+        vec3 color = vec3(1.0, 0.7, 0.3); gl_FragColor = vec4(color, falloff * vertical * 0.2 * shimmer); }`,
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    });
+    const ray = new THREE.Mesh(rayGeo, rayMat);
+    ray.position.set((i-1.5)*55, 0, -50);
+    ray.rotation.z = (Math.random()-0.5)*0.25;
+    rayGroup.add(ray);
+  }
+  scene.add(rayGroup);
+
+  const lightnings = [];
+  function createLightning(){
+    const pts = []; const segs = 10;
+    const sx = (Math.random()-0.5)*200; const sy = 80 + Math.random()*30;
+    const ex = sx + (Math.random()-0.5)*40; const ey = -60 - Math.random()*20;
+    for(let i=0; i<=segs; i++){
+      const t = i/segs;
+      pts.push(new THREE.Vector3( sx + (ex-sx)*t + (Math.random()-0.5)*10*(1-Math.abs(t-0.5)*2), sy + (ey-sy)*t, (Math.random()-0.5)*30 ));
+    }
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const mat = new THREE.LineBasicMaterial({ color: 0xFFE066, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending });
+    const bolt = new THREE.Line(geo, mat);
+    bolt.userData = { life: 0, maxLife: 10 + Math.random()*8 };
+    return bolt;
+  }
+
+  let mX = 0, mY = 0;
+  document.addEventListener('mousemove', (e) => { mX = (e.clientX/innerWidth - 0.5)*2; mY = (e.clientY/innerHeight - 0.5)*2; });
+  let scrollY = 0;
+  addEventListener('scroll', () => {
+    scrollY = window.scrollY;
+    const maxS = document.body.scrollHeight - innerHeight;
+    const prog = maxS > 0 ? scrollY/maxS : 0;
+    const p = document.getElementById('progress'); if(p) p.style.transform = `scaleX(${prog})`;
+  }, { passive: true });
+
+  const clock = new THREE.Clock();
+  function animate(){
+    const t = clock.getElapsedTime();
+    const dt = clock.getDelta();
+
+    camera.position.x += (mX*3 - camera.position.x)*0.03;
+    camera.position.y += (-mY*2 + scrollY*0.003 - camera.position.y)*0.03;
+    camera.lookAt(0, 0, 0);
+
+    // === MASCOT 3D ANIMATION ===
+    if(mascotShader && mascotGroup){
+      mascotShader.uniforms.uTime.value = t;
+
+      // Floating + rotation
+      mascotGroup.position.y = Math.sin(t * 0.6) * 2.5;
+      mascotGroup.position.x = Math.cos(t * 0.4) * 3 + mX * 2;
+      mascotGroup.rotation.y = -0.15 + Math.sin(t * 0.3) * 0.2 - mX * 0.15;
+      mascotGroup.rotation.x = Math.sin(t * 0.4) * 0.08 + mY * 0.1;
+      mascotGroup.rotation.z = Math.sin(t * 0.5) * 0.05;
+
+      // Scroll-driven depth
+      mascotGroup.position.z = -20 - Math.min(scrollY * 0.02, 40);
+
+      // Texture cycling
+      mascotTimer += dt;
+      const totalCycle = MASCOT_HOLD + MASCOT_FADE;
+      if(mascotTimer > totalCycle){
+        mascotTimer = 0;
+        mascotIdx = mascotNextIdx;
+        mascotNextIdx = (mascotNextIdx + 1) % mascotTextures.length;
+        while(!mascotTextures[mascotNextIdx] && mascotNextIdx !== mascotIdx){
+          mascotNextIdx = (mascotNextIdx + 1) % mascotTextures.length;
+        }
+      }
+      if(mascotTextures[mascotIdx]) mascotShader.uniforms.uTex1.value = mascotTextures[mascotIdx];
+      if(mascotTextures[mascotNextIdx]) mascotShader.uniforms.uTex2.value = mascotTextures[mascotNextIdx];
+
+      // Smooth crossfade
+      if(mascotTimer < MASCOT_HOLD){
+        mascotShader.uniforms.uMix.value = 0;
+      } else {
+        const fadeT = (mascotTimer - MASCOT_HOLD) / MASCOT_FADE;
+        mascotShader.uniforms.uMix.value = fadeT * fadeT * (3 - 2 * fadeT); // smoothstep
+      }
+    }
+
+    emberMat.uniforms.uTime.value = t;
+    const pos = embers.geometry.attributes.position.array;
+    for(let i=0; i<EMBER_COUNT; i++){
+      const i3 = i*3;
+      pos[i3] += velocities[i3]; pos[i3+1] += velocities[i3+1]; pos[i3+2] += velocities[i3+2];
+      pos[i3] += Math.sin(t*0.5 + phases[i])*0.03;
+      if(pos[i3+1] > 100){ pos[i3] = (Math.random()-0.5)*300; pos[i3+1] = -100; pos[i3+2] = (Math.random()-0.5)*200; }
+    }
+    embers.geometry.attributes.position.needsUpdate = true;
+    glyphs.forEach(g => { g.rotation.x += g.userData.rotX; g.rotation.y += g.userData.rotY; g.position.y = g.userData.baseY + Math.sin(t*0.4 + g.userData.phase)*2; });
+    rayGroup.children.forEach(r => { if(r.material.uniforms) r.material.uniforms.uTime.value = t; });
+    rayGroup.rotation.y = Math.sin(t*0.1)*0.04;
+    if(Math.random() < 0.004){ const b = createLightning(); scene.add(b); lightnings.push(b); }
+    for(let i=lightnings.length-1; i>=0; i--){
+      const b = lightnings[i]; b.userData.life++;
+      b.material.opacity = Math.max(0, 1 - b.userData.life/b.userData.maxLife);
+      if(b.userData.life > b.userData.maxLife){ scene.remove(b); b.geometry.dispose(); b.material.dispose(); lightnings.splice(i, 1); }
+    }
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+  animate();
+  addEventListener('resize', () => { camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+})();
+
+// Hero constellation
+(function(){
+  const canvas=document.getElementById('heroCanvas'); if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  let w,h,particles=[];
+  function resize(){const hero=document.getElementById('hero');w=canvas.width=hero.offsetWidth;h=canvas.height=hero.offsetHeight}
+  function createParticles(){particles=[];const count=Math.min(Math.floor(w*h/8000),80);for(let i=0;i<count;i++){particles.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:Math.random()*1.5+.5})}}
+  function draw(){ctx.clearRect(0,0,w,h);for(let i=0;i<particles.length;i++){for(let j=i+1;j<particles.length;j++){const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,dist=Math.sqrt(dx*dx+dy*dy);if(dist<140){ctx.beginPath();ctx.strokeStyle=`rgba(245,158,11,${0.1*(1-dist/140)})`;ctx.lineWidth=.5;ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.stroke()}}}for(const p of particles){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(245,158,11,0.55)';ctx.fill()}requestAnimationFrame(draw)}
+  resize();createParticles();draw();addEventListener('resize',()=>{resize();createParticles()})
+})();
+
+// Typewriter
+(function(){
+  const phrases=["Autonomous AI Agent","Trades. Validates. Deploys.","Project Olympus","Infrastructure for the Agent Economy","24/7 — No Humans Required"];
+  let pi=0,ci=0,deleting=false;
+  const el=document.getElementById('typewriter'); if(!el) return;
+  function type(){
+    const phrase=phrases[pi];
+    if(!deleting){el.textContent=phrase.substring(0,ci+1);ci++;if(ci===phrase.length){deleting=true;setTimeout(type,2000);return}}
+    else{el.textContent=phrase.substring(0,ci-1);ci--;if(ci===0){deleting=false;pi=(pi+1)%phrases.length;setTimeout(type,500);return}}
+    setTimeout(type,deleting?40:80)
+  }
+  type()
+})();
+
+// Live stats
+async function loadStats(){
+  try{
+    const[ep,delphi,pnl]=await Promise.all([
+      fetch('/ep/status').then(r=>r.json()).catch(()=>null),
+      fetch('https://delphi-oracle.onrender.com/status',{signal:AbortSignal.timeout(8000)}).then(r=>r.json()).catch(()=>null),
+      fetch('/api/pnl/summary').then(r=>r.json()).catch(()=>null)
+    ]);
+    if(ep){
+      const s=ep.stats||{};
+      animateNum('sEpHits',s.totalValidations||0);
+      const uptimeH=Math.floor((ep.uptime||0)/3600);
+      document.getElementById('sUptime').textContent=uptimeH+'h';
+      document.getElementById('stat-winrate').textContent=s.winRate||'0%';
+      animateNumEl(document.getElementById('stat-trades'),s.totalExecutions||0);
+    }
+    if(delphi){animateNum('sDelphiSignals',delphi.total_signals||0)}
+    if(pnl){
+      if(pnl.total_warriors)animateNumEl(document.getElementById('stat-warriors'),pnl.total_warriors);
+      if(pnl.treasury)document.getElementById('stat-treasury').textContent='$'+pnl.treasury;
+      if(pnl.copy_trades){document.getElementById('pnl-copy-trades').textContent=pnl.copy_trades;document.getElementById('pnl-copy-detail').textContent=pnl.copy_detail||'Hyperliquid'}
+      if(pnl.poly_trades){document.getElementById('pnl-poly-trades').textContent=pnl.poly_trades;document.getElementById('pnl-poly-detail').textContent=pnl.poly_detail||'Polymarket'}
+      if(pnl.ranks){
+        const total=Math.max(pnl.total_warriors||1,1);
+        const r=pnl.ranks;
+        ['recruit','hoplite','myrmidion','spartan','olympian'].forEach(rank=>{
+          const el=document.getElementById('rank-'+rank);
+          const fill=document.getElementById('fill-'+rank);
+          if(el&&r[rank]!==undefined){el.textContent=r[rank];fill.style.width=Math.round(r[rank]/total*100)+'%'}
+        });
+        animateNumEl(document.getElementById('olympus-count'),pnl.total_warriors||0);
+      }
+    }
+  }catch(e){}
+}
+function animateNum(id,target){const el=document.getElementById(id);animateNumEl(el,target)}
+function animateNumEl(el,target){
+  if(!el)return;const start=parseInt(el.textContent)||0;if(start===target){el.textContent=target;return}
+  const steps=30,inc=(target-start)/steps;let current=start,step=0;
+  const t=setInterval(()=>{step++;current+=inc;el.textContent=Math.round(current);if(step>=steps){el.textContent=target;clearInterval(t)}},25)
+}
+loadStats();setInterval(loadStats,60000);
+
+// Ticker
+function populateTicker(){
+  var items=['\u2694\uFE0F COPY TRADER: WHALE TRACKING ON HYPERLIQUID','\uD83C\uDFAF TOKEN SNIPER: SCANNING BASE EVERY 30S','\uD83D\uDCCA POLYMARKET: POSITIONS ACTIVE','\uD83D\uDD31 EP VALIDATIONS: LIVE ON BASE MAINNET','\u26A1 9 x402 ENDPOINTS: PAY-PER-CALL WITH USDC','\uD83D\uDEE1\uFE0F AGENTIAM: IDENTITY + ACCESS + POLICY + RISK + PROOF','\uD83D\uDD2E DELPHI: REAL-TIME AI INTELLIGENCE WIRE','\u2694\uFE0F OLYMPUS NETWORK: WARRIORS DEPLOYED','\uD83D\uDD12 NOLEAK + MEMGUARD + RISKORACLE + SECUREEXEC + FLOWCORE'];
+  var html='';
+  for(var r=0;r<2;r++){for(var i=0;i<items.length;i++){html+='<span class="ticker-item">'+items[i]+'</span>'}}
+  document.getElementById('ticker').innerHTML=html;
+}
+populateTicker();
+
+// EP Demo
+async function runEpDemo(){
+  const agentId=document.getElementById('ep-agent-id').value||'achilles';
+  const out=document.getElementById('ep-output');
+  out.innerHTML='<span style="color:var(--gold)">Validating agent: '+agentId+'...</span>';
+  try{
+    const r=await fetch('/ep/validate',{method:'POST',headers:{'Content-Type':'application/json','X-EP-Key':'ep_demo_synthesis_2026'},body:JSON.stringify({agent_id:agentId,action:'demo_validation',asset:'ETH',amount:100})});
+    const d=await r.json();
+    out.innerHTML='<span style="color:var(--green)">'+JSON.stringify(d,null,2)+'</span>';
+  }catch(e){out.innerHTML='<span style="color:var(--red)">Error: '+e.message+'</span>'}
+}
+
+// Stripe
+const stripeKey='pk_live_51Qxq4KRwBAZ8YGQCV9zMIMKSPl9Q9tLjAIIMd2bfwXQdOKY5WrSQgFwHs1NmH7HCLuLMPnGDxJRvCNi9mFSdVlH00MwLRvN2h';
+async function buyWithStripe(productId,amount,name){
+  try{
+    var r=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:productId,amount:amount*100,productName:name})});
+    var d=await r.json();
+    if(d.url) window.location.href=d.url;
+    else if(d.error) alert('Payment error: '+d.error);
+    else alert('Payment setup failed — please try again');
+  }catch(e){alert('Payment error: '+e.message)}
+}
+
+// USDC
+var USDC_CONTRACT='0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
+var TREASURY='0x069c6012E053DFBf50390B19FaE275aD96D22ed7';
+var BASE_CHAIN_ID='0x2105';
+async function payWithCrypto(amount){
+  if(typeof window.ethereum==='undefined'){alert('No crypto wallet detected. Please install MetaMask or Coinbase Wallet to pay with USDC.');return;}
+  try{
+    var accounts=await window.ethereum.request({method:'eth_requestAccounts'});
+    if(!accounts||!accounts.length){alert('Wallet connection denied.');return;}
+    try{await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:BASE_CHAIN_ID}]});}
+    catch(switchErr){
+      if(switchErr.code===4902){
+        await window.ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:BASE_CHAIN_ID,chainName:'Base',nativeCurrency:{name:'ETH',symbol:'ETH',decimals:18},rpcUrls:['https://mainnet.base.org'],blockExplorerUrls:['https://basescan.org']}]});
+      }else{throw switchErr;}
+    }
+    var usdcAmount=BigInt(Math.round(parseFloat(amount)*1e6));
+    var data='0xa9059cbb'+TREASURY.slice(2).toLowerCase().padStart(64,'0')+usdcAmount.toString(16).padStart(64,'0');
+    var txHash=await window.ethereum.request({method:'eth_sendTransaction',params:[{from:accounts[0],to:USDC_CONTRACT,data:data,value:'0x0'}]});
+    alert('Payment sent! TX: '+txHash+'\n\nThank you, warrior.');
+  }catch(e){if(e.code===4001){alert('Transaction cancelled.');}else{alert('Payment failed: '+(e.message||e));}}
+}
+</script>
+
+</body>
+</html>
